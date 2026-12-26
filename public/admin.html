@@ -1,0 +1,17 @@
+<!doctype html><html lang="sq"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<style>body{font:17px system-ui;background:#06121f;color:#fff;max-width:420px;margin:auto;padding:16px}input,button{width:100%;box-sizing:border-box;font:inherit;padding:10px;margin:5px 0;border-radius:8px}button{background:#d7192d;color:#fff;border:0}li button{width:auto;margin-left:8px;padding:4px 10px}</style>
+<h2>Admin</h2><input id="code" type="password" placeholder="Kodi"><button id="in">Hyr</button>
+<div id="p" hidden><input id="name" placeholder="Emri i lojës"><label>Logo e re <input id="logo" type="file" accept="image/*"></label>
+<h3>Shto veshje</h3><input id="vn" placeholder="Emri i veshjes"><input id="vc" type="color" value="#22aa55"><button id="add">Shto</button><ul id="cl"></ul>
+<button id="save">Ruaj</button><h3>Rekordet</h3><ul id="top"></ul></div><p id="m"></p>
+<script>
+const $=i=>document.getElementById(i);let cfg={},top_=[];
+async function api(body){const r=await fetch('/api',body&&{method:'POST',body:JSON.stringify({...body,code:$('code').value})});if(!r.ok)throw r.status;return r.json()}
+const li=(t,fn)=>{const l=document.createElement('li'),b=document.createElement('button');l.textContent=t;b.textContent='Fshi';b.onclick=fn;l.append(b);return l};
+function show(){$('cl').replaceChildren(...(cfg.clothes||[]).map((v,i)=>li(v[0]+' '+v[1],()=>{cfg.clothes.splice(i,1);show()})));$('top').replaceChildren(...top_.map(s=>li(s.n+' — '+s.p,()=>send({a:'del',n:s.n}))))}
+async function send(b,ok='U ruajt.'){try{const d=await api(b);top_=d.top;cfg=d.cfg;$('name').value=cfg.name||'';show();$('m').textContent=ok;return true}catch(e){$('m').textContent=e==401?'Kodi gabim.':'Gabim: '+e;return false}}
+$('in').onclick=async()=>{if(await send({a:'login'},''))$('p').hidden=false};
+$('add').onclick=()=>{if(!$('vn').value)return;(cfg.clothes||=[]).push([$('vn').value,$('vc').value]);$('vn').value='';show()};
+$('save').onclick=()=>{cfg.name=$('name').value;send({a:'cfg',cfg})};
+$('logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=await createImageBitmap(f),k=Math.min(1,600/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cfg.logo=c.toDataURL('image/jpeg',.8);$('m').textContent='Logo gati, shtyp Ruaj.'};
+</script></html>
